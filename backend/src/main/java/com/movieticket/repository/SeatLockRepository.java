@@ -22,7 +22,7 @@ public interface SeatLockRepository extends JpaRepository<SeatLock, UUID> {
                 SELECT 1 FROM booking_seat
                 WHERE show_id = :showId
                   AND seat_id = :seatId
-                  AND allocation_status = 'CONFIRMED'
+                  AND allocation_status IN ('HELD', 'CONFIRMED')
             )
             ON CONFLICT (show_id, seat_id) DO UPDATE
                 SET id = EXCLUDED.id,
@@ -35,7 +35,7 @@ public interface SeatLockRepository extends JpaRepository<SeatLock, UUID> {
                       SELECT 1 FROM booking_seat
                       WHERE show_id = :showId
                         AND seat_id = :seatId
-                        AND allocation_status = 'CONFIRMED'
+                        AND allocation_status IN ('HELD', 'CONFIRMED')
                   )
             """, nativeQuery = true)
     int acquireIfAvailable(
@@ -48,6 +48,14 @@ public interface SeatLockRepository extends JpaRepository<SeatLock, UUID> {
 
     List<SeatLock> findByLockGroupIdAndUserIdAndExpiresAtAfter(
             UUID lockGroupId, UUID userId, Instant now);
+
+    @Query("""
+            select lock from SeatLock lock
+            join fetch lock.seat
+            where lock.show.id = :showId and lock.expiresAt > :now
+            """)
+    List<SeatLock> findActiveByShowId(@Param("showId") UUID showId, @Param("now") Instant now);
+    List<SeatLock> findByLockGroupIdAndUserId(UUID lockGroupId, UUID userId);
 
     int deleteByLockGroupIdAndUserId(UUID lockGroupId, UUID userId);
     int deleteByExpiresAtBefore(Instant now);

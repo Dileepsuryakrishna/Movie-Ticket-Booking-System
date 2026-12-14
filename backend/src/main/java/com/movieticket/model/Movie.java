@@ -39,6 +39,9 @@ public class Movie extends BaseEntity {
     @Column(name = "poster_url", length = 2048)
     private String posterUrl;
 
+    @Column(name = "trailer_url", length = 2048)
+    private String trailerUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private MovieStatus status = MovieStatus.DRAFT;
@@ -63,6 +66,8 @@ public class Movie extends BaseEntity {
     public void setCertification(String certification) { this.certification = certification; }
     public String getPosterUrl() { return posterUrl; }
     public void setPosterUrl(String posterUrl) { this.posterUrl = posterUrl; }
+    public String getTrailerUrl() { return trailerUrl; }
+    public void setTrailerUrl(String trailerUrl) { this.trailerUrl = trailerUrl; }
     public MovieStatus getStatus() { return status; }
     public void setStatus(MovieStatus status) { this.status = status; }
     public Set<Genre> getGenres() { return genres; }

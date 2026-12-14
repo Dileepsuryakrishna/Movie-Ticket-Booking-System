@@ -34,7 +34,7 @@ public class BookingSeat extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "allocation_status", nullable = false, length = 16)
-    private SeatAllocationStatus allocationStatus = SeatAllocationStatus.CONFIRMED;
+    private SeatAllocationStatus allocationStatus = SeatAllocationStatus.HELD;
 
     public Booking getBooking() { return booking; }
     public void setBooking(Booking booking) { this.booking = booking; }

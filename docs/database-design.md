@@ -33,6 +33,7 @@ erDiagram
         varchar email UK
         varchar password_hash
         varchar phone_number
+        varchar profile_image_url
         varchar role
         varchar status
         timestamptz created_at
@@ -173,7 +174,7 @@ All primary keys are generated UUIDs. Every entity has `created_at` and
 
 | Entity / table | Attributes (PostgreSQL types) |
 |---|---|
-| UserAccount / `user_account` | `full_name varchar(120)`, `email varchar(254)`, `password_hash varchar(255)`, `phone_number varchar(30)`, `role varchar(20)`, `status varchar(20)` |
+| UserAccount / `user_account` | `full_name varchar(120)`, `email varchar(254)`, `password_hash varchar(255)`, `phone_number varchar(30)`, `profile_image_url varchar(2048)`, `role varchar(20)`, `status varchar(20)` |
 | Movie / `movie` | `title varchar(200)`, `description text`, `duration_minutes integer`, `language varchar(60)`, `release_date date`, `certification varchar(20)`, `poster_url varchar(2048)`, `status varchar(20)` |
 | Genre / `genre` | `name varchar(60)` |
 | Theatre / `theatre` | `name varchar(160)`, `city varchar(100)`, `address text`, `phone_number varchar(30)`, `time_zone varchar(60)`, `active boolean` |

@@ -23,6 +23,9 @@ public class UserAccount extends BaseEntity {
     @Column(name = "phone_number", length = 30)
     private String phoneNumber;
 
+    @Column(name = "profile_image_url", length = 2048)
+    private String profileImageUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private UserRole role = UserRole.CUSTOMER;
@@ -39,6 +42,8 @@ public class UserAccount extends BaseEntity {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public String getPhoneNumber() { return phoneNumber; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+    public String getProfileImageUrl() { return profileImageUrl; }
+    public void setProfileImageUrl(String profileImageUrl) { this.profileImageUrl = profileImageUrl; }
     public UserRole getRole() { return role; }
     public void setRole(UserRole role) { this.role = role; }
     public UserStatus getStatus() { return status; }

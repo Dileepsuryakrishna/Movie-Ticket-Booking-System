@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "booking")
@@ -40,6 +41,9 @@ public class Booking extends BaseEntity {
     @Column(name = "payment_deadline")
     private Instant paymentDeadline;
 
+    @Column(name = "lock_group_id")
+    private UUID lockGroupId;
+
     public UserAccount getUser() { return user; }
     public void setUser(UserAccount user) { this.user = user; }
     public MovieShow getShow() { return show; }
@@ -54,4 +58,6 @@ public class Booking extends BaseEntity {
     public void setStatus(BookingStatus status) { this.status = status; }
     public Instant getPaymentDeadline() { return paymentDeadline; }
     public void setPaymentDeadline(Instant paymentDeadline) { this.paymentDeadline = paymentDeadline; }
+    public UUID getLockGroupId() { return lockGroupId; }
+    public void setLockGroupId(UUID lockGroupId) { this.lockGroupId = lockGroupId; }
 }

@@ -33,6 +33,12 @@ public class MovieShow extends BaseEntity {
     @Column(name = "base_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal basePrice;
 
+    @Column(name = "premium_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal premiumPrice;
+
+    @Column(name = "recliner_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal reclinerPrice;
+
     @Column(nullable = false, length = 3)
     private String currency = "INR";
 
@@ -50,6 +56,10 @@ public class MovieShow extends BaseEntity {
     public void setEndsAt(Instant endsAt) { this.endsAt = endsAt; }
     public BigDecimal getBasePrice() { return basePrice; }
     public void setBasePrice(BigDecimal basePrice) { this.basePrice = basePrice; }
+    public BigDecimal getPremiumPrice() { return premiumPrice; }
+    public void setPremiumPrice(BigDecimal premiumPrice) { this.premiumPrice = premiumPrice; }
+    public BigDecimal getReclinerPrice() { return reclinerPrice; }
+    public void setReclinerPrice(BigDecimal reclinerPrice) { this.reclinerPrice = reclinerPrice; }
     public String getCurrency() { return currency; }
     public void setCurrency(String currency) { this.currency = currency; }
     public ShowStatus getStatus() { return status; }

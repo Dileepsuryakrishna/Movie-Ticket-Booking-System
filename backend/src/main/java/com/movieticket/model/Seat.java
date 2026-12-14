@@ -27,7 +27,7 @@ public class Seat extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private SeatCategory category = SeatCategory.STANDARD;
+    private SeatCategory category = SeatCategory.REGULAR;
 
     @Column(nullable = false)
     private boolean active = true;

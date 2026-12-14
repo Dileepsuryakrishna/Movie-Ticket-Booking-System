@@ -1,42 +1,64 @@
 # Movie Ticket Booking System
 
-## Stack
+React/Vite frontend with a Spring Boot REST API and PostgreSQL database. The application includes catalog, venue, screen/seat, show, booking, seat-lock, mock payment, ticket, and admin workflows. The booking seat map is rendered with React Three Fiber.
 
-- Frontend: React, TypeScript, and Vite (`frontend/`)
-- Backend: Java, Spring Boot, and Maven (`backend/`)
-- Database: PostgreSQL (Docker Compose)
+## Requirements
 
-## Prerequisites
-
-- Node.js 22.12 or newer
 - Java 24
-- Docker Desktop with Docker Compose
+- Node.js 22.12 or newer
+- PostgreSQL 15 or newer, installed and running locally or remotely
 
-## Run locally
+Docker and Docker Compose are not used.
 
-1. Start PostgreSQL from the project root:
+## Configuration
 
-   ```powershell
-   docker compose up -d
-   ```
+Create a PostgreSQL database and user, then set the backend environment variables shown in [`.env.example`](.env.example). Flyway applies the database migrations automatically at startup.
 
-2. Start the backend in a second terminal:
+In PowerShell, generate a JWT signing secret and configure the backend:
 
-   ```powershell
-   $env:JAVA_HOME = 'C:\Program Files\Java\jdk-24'
-   Set-Location backend
-   .\mvnw.cmd spring-boot:run
-   ```
+```powershell
+$jwtBytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($jwtBytes)
+$env:JWT_SECRET_BASE64 = [Convert]::ToBase64String($jwtBytes)
+$rng.Dispose()
+$env:DB_URL = 'jdbc:postgresql://localhost:5432/movie_ticket_booking'
+$env:DB_USERNAME = 'movie_ticket'
+$env:DB_PASSWORD = '<your-local-database-password>'
+$env:MOCK_PAYMENT_RESULT = 'SUCCESS'
+$env:FRONTEND_ORIGIN = 'http://localhost:5173'
+```
 
-3. Start the frontend in another terminal:
+For frontend configuration, copy the frontend setting from `.env.example` to `frontend/.env` if the API is not at `http://localhost:8080`.
 
-   ```powershell
-   Set-Location frontend
-   npm run dev
-   ```
+## Run
 
-The frontend and backend are scaffolds at this stage; application features will be added in the following development steps.
+Start the backend from the repository root:
 
-The database credentials in `compose.yaml` and the backend defaults are for local development only. Configure environment variables before using a non-local database.
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-24'
+Set-Location backend
+.\mvnw.cmd spring-boot:run
+```
 
-See [docs/database-design.md](docs/database-design.md) for the database entities, ER diagram, constraints, and relationship design.
+In a second terminal:
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
+
+The local mock payment outcome defaults to `SUCCESS`; set `MOCK_PAYMENT_RESULT=FAILURE` to exercise failed payments. Payment verification is server-side and does not accept a client-supplied success flag.
+
+## Verification
+
+```powershell
+Set-Location backend
+.\mvnw.cmd clean package
+
+Set-Location ..\frontend
+npm run build
+```
+
+See [database design](docs/database-design.md), [authentication/user API](docs/user-management-api.md), and the [REST API reference](docs/api-reference.md).
