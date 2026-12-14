@@ -38,3 +38,5 @@
 The frontend and backend are scaffolds at this stage; application features will be added in the following development steps.
 
 The database credentials in `compose.yaml` and the backend defaults are for local development only. Configure environment variables before using a non-local database.
+
+See [docs/database-design.md](docs/database-design.md) for the database entities, ER diagram, constraints, and relationship design.
