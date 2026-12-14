@@ -55,11 +55,13 @@ public class CatalogService {
     }
 
     public List<MovieResponseDTO> nowShowing() {
-        return movieRepository.findNowShowing(Instant.now()).stream().map(this::toMovieResponse).toList();
+        return movieRepository.findNowShowing(LocalDate.now(), Instant.now())
+                .stream().map(this::toMovieResponse).toList();
     }
 
     public List<MovieResponseDTO> upcoming() {
-        return movieRepository.findUpcoming(LocalDate.now(), Instant.now()).stream().map(this::toMovieResponse).toList();
+        return movieRepository.findUpcoming(LocalDate.now())
+                .stream().map(this::toMovieResponse).toList();
     }
 
     public MovieResponseDTO movie(UUID id) {

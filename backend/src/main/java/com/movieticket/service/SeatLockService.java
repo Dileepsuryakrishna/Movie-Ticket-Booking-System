@@ -10,7 +10,6 @@ import com.movieticket.model.BookingSeat;
 import com.movieticket.model.MovieShow;
 import com.movieticket.model.Seat;
 import com.movieticket.model.SeatLock;
-import com.movieticket.model.UserAccount;
 import com.movieticket.model.enums.BookingStatus;
 import com.movieticket.model.enums.SeatAllocationStatus;
 import com.movieticket.model.enums.SeatCategory;
@@ -19,17 +18,14 @@ import com.movieticket.repository.BookingSeatRepository;
 import com.movieticket.repository.MovieShowRepository;
 import com.movieticket.repository.SeatLockRepository;
 import com.movieticket.repository.SeatRepository;
-import com.movieticket.repository.UserAccountRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -41,7 +37,6 @@ public class SeatLockService {
     private final SeatRepository seatRepository;
     private final BookingSeatRepository bookingSeatRepository;
     private final SeatLockRepository lockRepository;
-    private final UserAccountRepository userRepository;
     private final CurrentUserService currentUserService;
 
     public SeatLockService(
@@ -49,13 +44,11 @@ public class SeatLockService {
             SeatRepository seatRepository,
             BookingSeatRepository bookingSeatRepository,
             SeatLockRepository lockRepository,
-            UserAccountRepository userRepository,
             CurrentUserService currentUserService) {
         this.showRepository = showRepository;
         this.seatRepository = seatRepository;
         this.bookingSeatRepository = bookingSeatRepository;
         this.lockRepository = lockRepository;
-        this.userRepository = userRepository;
         this.currentUserService = currentUserService;
     }
 
@@ -111,8 +104,6 @@ public class SeatLockService {
                     !seat.isActive() || !seat.getScreen().getId().equals(show.getScreen().getId()))) {
             throw new ResourceNotFoundException("One or more seats are not available for this show");
         }
-        UserAccount user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         UUID lockGroupId = UUID.randomUUID();
         Instant expiresAt = now.plusSeconds(LOCK_MINUTES * 60);
         for (Seat seat : seats) {

@@ -30,11 +30,18 @@ function useGenres() {
 export function HomePage() {
   const now = useRemote(async () => unwrapList((await api.get('/api/movies/now-showing')).data), [])
   const upcoming = useRemote(async () => unwrapList((await api.get('/api/movies/upcoming')).data), [])
+  const featured = now.data?.[0]
+  const featuredId = featured?.id ?? featured?.movieId
+  const featuredGenres = (featured?.genres || []).map((genre) => genre.name).filter(Boolean).join(' · ')
+  const featuredPoster = featured?.posterUrl || featured?.posterURL || featured?.poster || featured?.imageUrl
   return <PageShell>
-    <section className="hero-wrap"><div className="hero-content">
-      <div className="hero-copy"><span className="eyebrow"><span className="live-dot" /> YOUR SEAT IS WAITING</span><h1>Big screen.<br /><span>Better nights.</span></h1><p>Find a film worth leaving the sofa for. Pick your cinema, choose your seat, and let the night begin.</p><div className="hero-actions"><Link className="button button-primary" to="/movies?tab=now">Explore movies <Icon name="arrow" /></Link><Link className="button button-quiet" to="/theatres"><Icon name="pin" /> Find a theatre</Link></div><div className="hero-note"><span className="note-line" /> A little more magic, every movie night.</div></div>
-      <div className="hero-art" aria-hidden="true"><div className="art-glow" /><div className="art-frame"><div className="art-curtain" /><div className="art-poster"><span>TONIGHT</span><b>IS A<br />GOOD<br />NIGHT.</b><i>FOR A MOVIE</i></div><div className="art-seat art-seat-one" /><div className="art-seat art-seat-two" /><div className="art-seat art-seat-three" /><div className="art-speck speck-one" /><div className="art-speck speck-two" /><div className="art-speck speck-three" /></div><div className="art-caption"><span>THE SHOW STARTS HERE</span><span>✦ &nbsp; FIND YOUR FILM</span></div></div>
-    </div><div className="hero-bottom"><span><Icon name="ticket" size={16} /> YOUR NEXT FAVORITE FILM IS OUT THERE</span><span>SCROLL TO EXPLORE ↓</span></div></section>
+    <section className="hero-wrap premiere-hero"><div className="hero-content">
+      <div className="hero-copy"><span className="eyebrow"><span className="live-dot" /> TONIGHT'S FEATURE</span><h1>{featured?.title || 'Find your next film.'}</h1><div className="feature-meta"><span>{featuredGenres || featured?.genre?.name || featured?.genre || 'Premiere pick'}</span><span>{featured?.language || 'Language TBA'}</span><span>{featured?.rating || featured?.certification || 'Rating pending'}</span></div><p>{featured?.description || featured?.synopsis || 'Choose a film, find your cinema, and settle in for the show.'}</p><div className="hero-actions"><Link className="button button-primary" to={featuredId ? `/movies/${featuredId}` : '/movies?tab=now'}>Book tickets <Icon name="arrow" /></Link><Link className="text-link" to="/movies">Browse all films <Icon name="arrow" size={16} /></Link></div></div>
+      <Link className="featured-poster" to={featuredId ? `/movies/${featuredId}` : '/movies?tab=now'} aria-label={featured?.title ? `View ${featured.title}` : 'Browse movies'}>
+        {featuredPoster ? <img src={featuredPoster} alt={`${featured?.title || 'Featured movie'} poster`} /> : <div className="featured-poster-placeholder"><span>THE FEATURE</span><strong>{featured?.title || 'Premiere Night'}</strong></div>}
+        <span className="poster-caption">{featured?.title || 'Now showing'}</span>
+      </Link>
+    </div><div className="hero-bottom"><span><Icon name="ticket" size={16} /> THE LIGHTS ARE ABOUT TO DIM</span><Link to="/theatres">Find a theatre <Icon name="arrow" size={14} /></Link></div></section>
     <section className="content-section"><div className="section-heading"><div><span className="eyebrow">ON THE BIG SCREEN</span><h2>Now showing<span className="brand-period">.</span></h2></div><Link className="text-link" to="/movies?tab=now">All now showing <Icon name="arrow" size={16} /></Link></div>{now.loading ? <Loading label="Finding showtimes…" /> : now.error ? <Notice>{now.error} <Link to="/movies?tab=now">Browse all movies</Link></Notice> : <MovieGrid movies={now.data || []} />}</section>
     <section className="upcoming-band"><div className="content-section upcoming-inner"><div className="section-heading"><div><span className="eyebrow">COMING TO A CINEMA NEAR YOU</span><h2>On the horizon<span className="brand-period">.</span></h2></div><Link className="text-link" to="/movies?tab=upcoming">See what's next <Icon name="arrow" size={16} /></Link></div>{upcoming.loading ? <Loading label="Looking ahead…" /> : upcoming.error ? <Notice>{upcoming.error}</Notice> : <MovieGrid movies={upcoming.data || []} emptyTitle="Nothing announced yet" />}</div></section>
   </PageShell>
@@ -84,7 +91,7 @@ export function MovieDetailPage() {
   const title = result.title || result.name || 'Movie details'
   return <PageShell><div className="page-container">
     <Link className="back-link" to="/movies"><Icon name="back" size={16} /> All movies</Link>
-    <section className="movie-detail"><div className="detail-poster">{poster ? <img src={poster} alt={`${title} poster`} /> : <div className="poster-placeholder"><Icon name="film" size={34} /><span>Poster unavailable</span></div>}</div><div className="detail-copy"><span className="eyebrow">{result.status || 'FEATURE PRESENTATION'}</span><h1>{title}</h1><div className="movie-meta">{[...(result.genres || []).map((genre) => genre.name), result.language, result.durationMinutes ? `${result.durationMinutes} min` : null, result.releaseDate ? formatDate(result.releaseDate, { year: 'numeric' }) : null].filter(Boolean).map((tag) => <span key={tag}>{tag}</span>)}</div><p>{result.description || result.synopsis || 'Movie details have not been provided.'}</p><div className="detail-actions"><a className="button button-quiet" href="#showtimes"><Icon name="clock" /> Find showtimes</a>{result.trailerUrl && <a className="button button-quiet" href={result.trailerUrl} target="_blank" rel="noreferrer">Watch trailer <Icon name="arrow" size={15} /></a>}</div></div></section>
+    <section className="movie-detail"><div className="detail-poster">{poster ? <img src={poster} alt={`${title} poster`} /> : <div className="poster-placeholder"><Icon name="film" size={34} /><span>Poster unavailable</span></div>}</div><div className="detail-copy"><span className="eyebrow">{result.status || 'FEATURE PRESENTATION'}</span><h1>{title}</h1><div className="movie-meta">{[...(result.genres || []).map((genre) => genre.name), result.language, result.certification, result.durationMinutes ? `${result.durationMinutes} min` : null, result.releaseDate ? formatDate(result.releaseDate, { year: 'numeric' }) : null].filter(Boolean).map((tag) => <span key={tag}>{tag}</span>)}</div><p>{result.description || result.synopsis || 'Movie details have not been provided.'}</p><div className="detail-actions"><a className="button button-quiet" href="#showtimes"><Icon name="clock" /> Find showtimes</a>{result.trailerUrl && <a className="button button-quiet" href={result.trailerUrl} target="_blank" rel="noreferrer">Watch trailer <Icon name="arrow" size={15} /></a>}</div></div></section>
     <section className="showtimes-section" id="showtimes"><div className="section-heading"><div><span className="eyebrow">PICK YOUR SCREEN</span><h2>Showtimes<span className="brand-period">.</span></h2></div></div>
       <div className="showtime-filters"><SelectField label="Cinema" value={city} onChange={(event) => setCity(event.target.value)}><option value="">All cinemas</option>{(theatres.data || []).map((theatre) => <option key={theatre.id ?? theatre.theatreId} value={theatre.id ?? theatre.theatreId}>{theatre.name || theatre.theatreName}</option>)}</SelectField><Field label="Date" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
       {theatres.error && <Notice>{theatres.error}</Notice>}
@@ -119,12 +126,24 @@ export function BookingPage() {
   const show = location.state?.show || null
   const movie = location.state?.movie || null
   const seatsState = useRemote(async () => normalizeSeats((await api.get(`/api/shows/${showId}/seats`)).data), [showId])
-  const [selectedIds, setSelectedIds] = useState(new Set())
+  const [selectedIds, setSelectedIds] = useState(() => new Set(
+    Array.isArray(location.state?.selectedSeatIds) ? location.state.selectedSeatIds.map(String) : [],
+  ))
   const [resetKey, setResetKey] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [payment, setPayment] = useState(null)
   const selected = useMemo(() => (seatsState.data || []).filter((seat) => selectedIds.has(String(seat.id))), [seatsState.data, selectedIds])
+  useEffect(() => {
+    if (seatsState.loading || !seatsState.data) return
+    const availableIds = new Set(seatsState.data
+      .filter((seat) => seat.status === 'available')
+      .map((seat) => String(seat.id)))
+    setSelectedIds((previous) => {
+      const current = new Set([...previous].filter((seatId) => availableIds.has(seatId)))
+      return current.size === previous.size ? previous : current
+    })
+  }, [seatsState.data, seatsState.loading])
   const total = selected.reduce((sum, seat) => sum + Number(seat.price ?? seat.ticketPrice ?? show?.regularPrice ?? show?.ticketPrice ?? show?.price ?? 0), 0)
   const hasPrices = selected.length > 0 && selected.every((seat) => {
     const price = seat.price ?? seat.ticketPrice ?? show?.regularPrice ?? show?.ticketPrice ?? show?.price
@@ -139,7 +158,17 @@ export function BookingPage() {
 
   const book = async () => {
     if (!selected.length) return
-    if (!user) { navigate('/login', { state: { from: `/book/${showId}` } }); return }
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: `/book/${showId}`,
+          selectedSeatIds: selected.map((seat) => String(seat.id)),
+          movie,
+          show,
+        },
+      })
+      return
+    }
     setBusy(true); setError('')
     let activeLockId
     let bookingCreated = false
@@ -158,7 +187,10 @@ export function BookingPage() {
       if (!bookingId) throw new Error('The booking response did not include a booking ID.')
       bookingCreated = true
       setPayment({ bookingId, needsInitiation: true })
-      await initiatePayment(bookingId)
+      const initiatedPayment = await initiatePayment(bookingId)
+      if (initiatedPayment.provider === 'MOCK' && !initiatedPayment.redirectUrl && !initiatedPayment.checkoutUrl) {
+        await verifyPayment(initiatedPayment)
+      }
     } catch (failure) {
       if (activeLockId && !bookingCreated) {
         try { await api.delete(`/api/bookings/locks/${activeLockId}`) }
@@ -178,15 +210,17 @@ export function BookingPage() {
 
   const initiatePayment = async (bookingId) => {
     const { data } = await api.post('/api/payments/initiate', { bookingId })
-    setPayment({ ...data, bookingId, needsInitiation: false })
+    const initiatedPayment = { ...data, bookingId, needsInitiation: false }
+    setPayment(initiatedPayment)
     if (data?.redirectUrl || data?.checkoutUrl) window.location.assign(data.redirectUrl || data.checkoutUrl)
+    return initiatedPayment
   }
 
-  const verifyPayment = async () => {
-    if (!payment?.bookingId) return
+  const verifyPayment = async (paymentToVerify = payment) => {
+    if (!paymentToVerify?.bookingId) return
     setBusy(true); setError('')
     try {
-      const { data } = await api.post('/api/payments/verify', { paymentId: payment.paymentId ?? payment.id })
+      const { data } = await api.post('/api/payments/verify', { paymentId: paymentToVerify.paymentId ?? paymentToVerify.id })
       if (data?.verified === false || !['SUCCEEDED'].includes(String(data?.status || '').toUpperCase())) {
         const status = String(data?.status || '').toUpperCase()
         if (status === 'FAILED') {
@@ -195,7 +229,7 @@ export function BookingPage() {
         }
         throw new Error(status === 'FAILED' ? 'Payment failed. Your seat hold will expire automatically.' : 'Payment has not been confirmed yet.')
       }
-      const verified = data?.bookingId ?? payment.bookingId
+      const verified = data?.bookingId ?? paymentToVerify.bookingId
       navigate(`/ticket/${verified}`, { state: { verified: true, payment: data } })
     } catch (failure) { setError(getErrorMessage(failure)) }
     finally { setBusy(false) }
@@ -214,8 +248,8 @@ export function BookingPage() {
     {seatsState.loading ? <Loading label="Loading live seat availability…" /> : seatsState.error ? <Notice>{seatsState.error}</Notice> : !seatsState.data?.length ? <EmptyState title="Seat layout unavailable">This showing has no seats available to display.</EmptyState> : <>
       <div className="seat-toolbar"><span>3D SEAT MAP <i>·</i> DRAG TO ROTATE, SCROLL TO ZOOM</span><button className="reset-button" onClick={() => setResetKey((current) => current + 1)}><Icon name="rotate" size={15} /> Reset view</button></div>
       <Suspense fallback={<Loading label="Preparing the interactive seat map…" />}><SeatCanvas seats={seatsState.data} selectedIds={selectedIds} onToggle={toggleSeat} resetKey={resetKey} /></Suspense>
-      <div className="seat-legend">{[['available','Available'],['selected','Selected'],['locked','Locked'],['booked','Booked']].map(([key,label]) => <span key={key}><i className={`legend-dot legend-${key}`} />{label}</span>)}</div>
-      <div className="booking-bottom"><div><span className="selection-count">{selected.length} <span>{selected.length === 1 ? 'seat' : 'seats'} selected</span></span>{selected.length > 0 && <span className="selection-seats">{selected.map((seat) => seat.label).join(', ')}</span>}<span className="selection-price">{selected.length ? hasPrices ? money(total, show?.currency || 'INR') : 'Price at confirmation' : 'Choose your seats'}</span></div><button className="button button-primary" disabled={!selected.length || busy} onClick={book}>{busy ? 'Reserving…' : user ? 'Lock seats & continue' : 'Sign in to continue'} <Icon name="arrow" size={16} /></button></div>
+      <div className="seat-legend">{[['available','Available'],['selected','Selected'],['premium','Premium'],['locked','Locked'],['booked','Booked']].map(([key,label]) => <span key={key}><i className={`legend-dot legend-${key}`} />{label}</span>)}</div>
+      <div className="booking-bottom"><div><span className="selection-count">{selected.length} <span>{selected.length === 1 ? 'seat' : 'seats'} selected</span></span>{selected.length > 0 && <span className="selection-seats">{selected.map((seat) => seat.label).join(', ')}</span>}<span className="selection-price">{selected.length ? hasPrices ? money(total, show?.currency || 'INR') : 'Price at confirmation' : 'Choose your seats'}</span></div><button className="button button-primary" disabled={!selected.length || busy} onClick={book}>{busy ? 'Booking…' : user ? 'Book selected seats' : 'Sign in to book'} <Icon name="arrow" size={16} /></button></div>
       {error && <Notice>{error}</Notice>}
       {payment && <div className="payment-panel"><div><span className="eyebrow">{payment.failed ? 'PAYMENT FAILED' : 'BOOKING CREATED'}</span><h3>{payment.failed ? 'Your booking was not confirmed.' : 'One last step.'}</h3><p>{payment.failed ? 'The temporary seat hold has been released. Select seats again to retry.' : `Complete payment to confirm your tickets. Booking reference: ${payment.bookingId}`}</p></div>{payment.failed ? <Link className="button button-primary" to={movie ? `/movies/${movie.id ?? movie.movieId}` : '/movies'}>Choose seats again <Icon name="arrow" size={16} /></Link> : <button className="button button-primary" disabled={busy} onClick={continuePayment}>{busy ? 'Please wait…' : payment.needsInitiation ? 'Start payment' : 'Verify payment'} <Icon name="check" size={16} /></button>}</div>}
     </>}
@@ -244,7 +278,12 @@ export function LoginPage() {
       const account = data.user
       const next = account || (await api.get('/api/users/me')).data
       saveUser(next?.user || next)
-      navigate(searchParams.get('redirect') || location.state?.from || '/', { replace: true })
+      const returnState = location.state?.selectedSeatIds ? {
+        selectedSeatIds: location.state.selectedSeatIds,
+        movie: location.state.movie,
+        show: location.state.show,
+      } : undefined
+      navigate(searchParams.get('redirect') || location.state?.from || '/', { replace: true, state: returnState })
     } catch (failure) { setError(failure.response ? getErrorMessage(failure) : failure.message) }
     finally { setBusy(false) }
   }
@@ -308,7 +347,7 @@ export function TicketPage() {
   }
   if (ticket.loading) return <PageShell><div className="page-container"><Loading label="Retrieving your ticket…" /></div></PageShell>
   if (ticket.error) return <PageShell><div className="page-container"><Notice>{ticket.error}</Notice></div></PageShell>
-  return <PageShell><div className="ticket-page"><span className="eyebrow">{data.status === 'ISSUED' ? 'YOUR MOVIE NIGHT IS CONFIRMED' : `TICKET STATUS: ${data.status}`}</span><div className="ticket-card"><div className="ticket-main"><span className="ticket-check"><Icon name="check" size={25} /></span><span className="eyebrow">BOOKING CONFIRMATION</span><h1>{data.movieName || data.movieTitle || data.movie?.title || 'Your ticket'}</h1><p>Keep this ticket handy. The previews are almost over.</p><div className="ticket-details"><div><span>BOOKING REFERENCE</span><strong>{data.bookingReference || data.bookingId || data.id || id}</strong></div><div><span>DATE & TIME</span><strong>{formatDate(data.showDateTime || data.showTime || data.show?.startsAt || data.dateTime)}</strong></div><div><span>CINEMA</span><strong>{data.theatreName || data.theatre?.name || 'See booking details'}{data.screenName ? ` · ${data.screenName}` : ''}</strong></div><div><span>SEATS</span><strong>{(data.seats || data.seatLabels || []).map((seat) => typeof seat === 'string' ? seat : seat.label || seat.seatNumber).join(', ') || 'See booking details'}</strong></div></div>{downloadError && <Notice>{downloadError}</Notice>}<div className="ticket-actions"><button className="button button-quiet" onClick={downloadTicket} disabled={data.status !== 'ISSUED'}>Download PDF</button><Link className="button button-quiet" to="/account">Back to your account</Link></div></div><div className="ticket-side"><span className="ticket-cut ticket-cut-top" />{qr.loading ? <Loading label="Preparing QR…" /> : qr.error ? <Notice>{qr.error}</Notice> : qr.data ? <img className="ticket-qr" src={qr.data} alt="Ticket validation QR code" /> : <span className="ticket-void">Ticket not valid</span>}<small>REELHOUSE · ADMIT ONE</small><span className="ticket-cut ticket-cut-bottom" /></div></div></div></PageShell>
+  return <PageShell><div className="ticket-page"><span className="eyebrow">{data.status === 'ISSUED' ? 'YOUR MOVIE NIGHT IS CONFIRMED' : `TICKET STATUS: ${data.status}`}</span><div className="ticket-card"><div className="ticket-main"><span className="ticket-check"><Icon name="check" size={25} /></span><span className="eyebrow">BOOKING CONFIRMATION</span><h1>{data.movieName || data.movieTitle || data.movie?.title || 'Your ticket'}</h1><p>Keep this ticket handy. The previews are almost over.</p><div className="ticket-details"><div><span>BOOKING REFERENCE</span><strong>{data.bookingReference || data.bookingId || data.id || id}</strong></div><div><span>DATE & TIME</span><strong>{formatDate(data.showDateTime || data.showTime || data.show?.startsAt || data.dateTime)}</strong></div><div><span>CINEMA</span><strong>{data.theatreName || data.theatre?.name || 'See booking details'}{data.screenName ? ` · ${data.screenName}` : ''}</strong></div><div><span>SEATS</span><strong>{(data.seats || data.seatLabels || []).map((seat) => typeof seat === 'string' ? seat : seat.label || seat.seatNumber).join(', ') || 'See booking details'}</strong></div><div><span>TOTAL</span><strong>{money(data.amount, data.currency || 'INR') || '—'}</strong></div></div>{downloadError && <Notice>{downloadError}</Notice>}<div className="ticket-actions"><button className="button button-quiet" onClick={downloadTicket} disabled={data.status !== 'ISSUED'}>Download PDF</button><Link className="button button-quiet" to="/account">Back to your account</Link></div></div><div className="ticket-side"><span className="ticket-cut ticket-cut-top" />{qr.loading ? <Loading label="Preparing QR…" /> : qr.error ? <Notice>{qr.error}</Notice> : qr.data ? <img className="ticket-qr" src={qr.data} alt="Ticket validation QR code" /> : <span className="ticket-void">Ticket not valid</span>}<small>REELHOUSE · ADMIT ONE</small><span className="ticket-cut ticket-cut-bottom" /></div></div></div></PageShell>
 }
 
 const adminTypes = [

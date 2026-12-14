@@ -14,6 +14,10 @@ Docker and Docker Compose are not used.
 
 Create a PostgreSQL database and user, then set the backend environment variables shown in [`.env.example`](.env.example). Flyway applies the database migrations automatically at startup.
 
+On a new, empty database, start the backend once to create all tables from the Flyway scripts in `backend/src/main/resources/db/migration`. Then run [`backend/src/main/resources/sample-data.sql`](backend/src/main/resources/sample-data.sql) in pgAdmin's Query Tool or with `psql -d movie_ticket_booking -f backend/src/main/resources/sample-data.sql`. It retains the original examples and adds 100 movies, 20 theatres, 60 screens, about 5,000 seats, and over 1,700 upcoming showtimes. The script can be rerun without duplicating its generated records. Create a user through the app's registration page; it intentionally does not insert a user with a placeholder password.
+
+Do not run the Flyway migration files manually while Flyway is enabled. Flyway tracks applied migrations in its history table and creates the schema automatically when the backend starts.
+
 In PowerShell, generate a JWT signing secret and configure the backend:
 
 ```powershell

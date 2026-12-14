@@ -7,7 +7,6 @@ import com.movieticket.dto.UserStatusRequestDTO;
 import com.movieticket.exception.DuplicateEmailException;
 import com.movieticket.exception.UserNotFoundException;
 import com.movieticket.model.UserAccount;
-import com.movieticket.model.enums.UserStatus;
 import com.movieticket.repository.BookingRepository;
 import com.movieticket.repository.UserAccountRepository;
 import org.springframework.data.domain.Page;

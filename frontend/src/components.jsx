@@ -1,5 +1,20 @@
+import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from './auth'
+
+const ThemeContext = React.createContext(null)
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = React.useState(() => localStorage.getItem('reelhouse-theme') === 'light' ? 'light' : 'dark')
+
+  React.useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('reelhouse-theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => setTheme(current => current === 'dark' ? 'light' : 'dark')
+  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
+}
 
 export function Icon({ name, size = 18, ...props }) {
   const paths = {
@@ -16,12 +31,15 @@ export function Icon({ name, size = 18, ...props }) {
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     rotate: <><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" /><path d="M3 3v5h5" /></>,
     plus: <><path d="M12 5v14m-7-7h14" /></>,
+    sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
+    moon: <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />,
   }
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name] || paths.film}</svg>
 }
 
 export function Header() {
   const { user, signOut } = useAuth()
+  const { theme, toggleTheme } = React.useContext(ThemeContext)
   const [menuOpen, setMenuOpen] = React.useState(false)
   return (
     <header className="topbar">
@@ -35,6 +53,10 @@ export function Header() {
           {['ADMIN', 'ROLE_ADMIN'].includes(user?.role) && <NavLink to="/admin">Manage</NavLink>}
         </nav>
         <div className="topbar-actions">
+          <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} aria-pressed={theme === 'light'}>
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} />
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
           {user ? <><Link className="avatar-link" to="/account"><span className="avatar">{(user.fullName || user.email || 'U')[0].toUpperCase()}</span><span className="account-name">{user.fullName?.split(' ')[0] || 'Account'}</span></Link><button className="sign-out" onClick={signOut}>Sign out</button></> : <Link className="button button-outline button-small" to="/login">Sign in <Icon name="arrow" size={15} /></Link>}
         </div>
       </div>
@@ -59,7 +81,7 @@ export function Notice({ children, kind = 'error' }) {
 }
 
 export function Loading({ label = 'Loading…' }) {
-  return <div className="loading"><span className="spinner" />{label}</div>
+  return <div className="loading" role="status"><span className="loading-skeleton" aria-hidden="true" /><span>{label}</span></div>
 }
 
 export function EmptyState({ title, children }) {
@@ -98,5 +120,4 @@ export function ProtectedRoute({ children, admin = false }) {
   return children
 }
 
-import React from 'react'
 import { Navigate, useLocation } from 'react-router-dom'

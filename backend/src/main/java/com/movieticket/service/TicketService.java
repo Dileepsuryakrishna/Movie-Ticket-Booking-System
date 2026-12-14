@@ -13,12 +13,10 @@ import com.movieticket.dto.TicketResponseDTO;
 import com.movieticket.exception.ResourceConflictException;
 import com.movieticket.exception.ResourceNotFoundException;
 import com.movieticket.model.Booking;
-import com.movieticket.model.BookingSeat;
 import com.movieticket.model.Ticket;
 import com.movieticket.model.enums.BookingStatus;
 import com.movieticket.model.enums.SeatAllocationStatus;
 import com.movieticket.model.enums.TicketStatus;
-import com.movieticket.repository.BookingRepository;
 import com.movieticket.repository.BookingSeatRepository;
 import com.movieticket.repository.TicketRepository;
 import org.springframework.stereotype.Service;
@@ -34,17 +32,14 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class TicketService {
     private final TicketRepository ticketRepository;
-    private final BookingRepository bookingRepository;
     private final BookingSeatRepository bookingSeatRepository;
     private final BookingService bookingService;
 
     public TicketService(
             TicketRepository ticketRepository,
-            BookingRepository bookingRepository,
             BookingSeatRepository bookingSeatRepository,
             BookingService bookingService) {
         this.ticketRepository = ticketRepository;
-        this.bookingRepository = bookingRepository;
         this.bookingSeatRepository = bookingSeatRepository;
         this.bookingService = bookingService;
     }

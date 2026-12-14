@@ -7,7 +7,6 @@ import com.movieticket.model.Booking;
 import com.movieticket.model.Payment;
 import com.movieticket.model.enums.BookingStatus;
 import com.movieticket.model.enums.PaymentStatus;
-import com.movieticket.repository.BookingRepository;
 import com.movieticket.repository.PaymentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,19 +22,16 @@ public class PaymentService {
             List.of(PaymentStatus.INITIATED, PaymentStatus.PENDING);
 
     private final PaymentRepository paymentRepository;
-    private final BookingRepository bookingRepository;
     private final BookingService bookingService;
     private final MockPaymentGateway mockGateway;
     private final CurrentUserService currentUserService;
 
     public PaymentService(
             PaymentRepository paymentRepository,
-            BookingRepository bookingRepository,
             BookingService bookingService,
             MockPaymentGateway mockGateway,
             CurrentUserService currentUserService) {
         this.paymentRepository = paymentRepository;
-        this.bookingRepository = bookingRepository;
         this.bookingService = bookingService;
         this.mockGateway = mockGateway;
         this.currentUserService = currentUserService;

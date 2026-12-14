@@ -12,12 +12,16 @@ import com.movieticket.model.enums.ShowStatus;
 import com.movieticket.repository.MovieRepository;
 import com.movieticket.repository.MovieShowRepository;
 import com.movieticket.repository.ScreenRepository;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,7 +45,27 @@ public class ShowService {
         Instant now = Instant.now();
         Instant from = date == null ? now : date.atStartOfDay().toInstant(ZoneOffset.UTC);
         Instant to = date == null ? null : date.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC);
-        return showRepository.searchScheduledShows(movieId, theatreId, from, to)
+        Specification<MovieShow> specification = (root, query, criteriaBuilder) -> {
+            root.fetch("movie", JoinType.INNER);
+            root.fetch("screen", JoinType.INNER).fetch("theatre", JoinType.INNER);
+            query.distinct(true);
+
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(criteriaBuilder.equal(root.get("status"), ShowStatus.SCHEDULED));
+            predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("startsAt"), from));
+            if (movieId != null) {
+                predicates.add(criteriaBuilder.equal(root.get("movie").get("id"), movieId));
+            }
+            if (theatreId != null) {
+                predicates.add(criteriaBuilder.equal(root.get("screen").get("theatre").get("id"), theatreId));
+            }
+            if (to != null) {
+                predicates.add(criteriaBuilder.lessThan(root.get("startsAt"), to));
+            }
+            query.orderBy(criteriaBuilder.asc(root.get("startsAt")));
+            return criteriaBuilder.and(predicates.toArray(Predicate[]::new));
+        };
+        return showRepository.findAll(specification)
                 .stream().map(this::toResponse).toList();
     }
 

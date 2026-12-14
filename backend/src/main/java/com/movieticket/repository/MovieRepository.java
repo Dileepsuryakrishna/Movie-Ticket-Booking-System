@@ -35,19 +35,12 @@ public interface MovieRepository extends JpaRepository<Movie, UUID> {
               ))
               and (
                   :availability is null
-                  or (:availability = 'now-showing' and exists (
+                  or (:availability = 'now-showing' and m.releaseDate <= :today and exists (
                       select s.id from MovieShow s
                       where s.movie = m and s.status = com.movieticket.model.enums.ShowStatus.SCHEDULED
                         and s.startsAt >= :now
                   ))
-                  or (:availability = 'upcoming' and (
-                      m.releaseDate > :today
-                      or not exists (
-                          select s.id from MovieShow s
-                          where s.movie = m and s.status = com.movieticket.model.enums.ShowStatus.SCHEDULED
-                            and s.startsAt >= :now
-                      )
-                  ))
+                  or (:availability = 'upcoming' and m.releaseDate > :today)
               )
             """)
     List<Movie> searchPublished(
@@ -62,6 +55,7 @@ public interface MovieRepository extends JpaRepository<Movie, UUID> {
     @Query("""
             select distinct m from Movie m
             where m.status = com.movieticket.model.enums.MovieStatus.PUBLISHED
+              and m.releaseDate <= :today
               and exists (
                   select s.id from MovieShow s
                   where s.movie = m and s.status = com.movieticket.model.enums.ShowStatus.SCHEDULED
@@ -69,23 +63,17 @@ public interface MovieRepository extends JpaRepository<Movie, UUID> {
               )
             order by m.releaseDate desc
             """)
-    List<Movie> findNowShowing(@Param("now") java.time.Instant now);
+    List<Movie> findNowShowing(
+            @Param("today") java.time.LocalDate today,
+            @Param("now") java.time.Instant now);
 
     @EntityGraph(attributePaths = "genres")
     @Query("""
             select distinct m from Movie m
             where m.status = com.movieticket.model.enums.MovieStatus.PUBLISHED
-              and (
-                  m.releaseDate > :today
-                  or not exists (
-                      select s.id from MovieShow s
-                      where s.movie = m and s.status = com.movieticket.model.enums.ShowStatus.SCHEDULED
-                        and s.startsAt >= :now
-                  )
-              )
+              and m.releaseDate > :today
             order by m.releaseDate asc
             """)
     List<Movie> findUpcoming(
-            @Param("today") java.time.LocalDate today,
-            @Param("now") java.time.Instant now);
+            @Param("today") java.time.LocalDate today);
 }
